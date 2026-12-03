@@ -1,5 +1,15 @@
 const fs = require('fs');
-const { ipcMain, dialog } = require('electron');
+const { ipcMain, dialog, shell } = require('electron');
+
+function isSafeExternalUrl(rawUrl) {
+  if (typeof rawUrl !== 'string' || !rawUrl.trim()) return false;
+  try {
+    const parsed = new URL(rawUrl.trim());
+    return parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
 
 function registerIpcRoutes({
   windowController,
@@ -9,6 +19,8 @@ function registerIpcRoutes({
   appMonitor,
   osd,
   presetRepository,
+  updateService,
+  diagnosticsService,
   getSettings,
   updateSettings,
   onQuit,
@@ -94,6 +106,16 @@ function registerIpcRoutes({
     trayController.refresh();
     return { canceled: false, presets, settings };
   });
+  ipcMain.handle('system:getAboutInfo', () => updateService.getAboutInfo());
+  ipcMain.handle('system:checkUpdates', () => updateService.checkForUpdates());
+  ipcMain.handle('system:getHidDiagnostics', () => diagnosticsService.getHidDiagnostics());
+  ipcMain.handle('system:openExternal', async (_e, url) => {
+    if (!isSafeExternalUrl(url)) {
+      throw new Error('URL externa inválida.');
+    }
+    await shell.openExternal(url.trim());
+    return true;
+  });
 }
 
-module.exports = { registerIpcRoutes };
+module.exports = { registerIpcRoutes, isSafeExternalUrl };

@@ -6,6 +6,10 @@
   "scripts": {
     "start": "electron .",
     "probe": "node scripts/probe.js",
+    "check": "node scripts/syntax_check.js",
+    "test": "node scripts/unit_test.js",
+    "test:e2e": "electron scripts/e2e_test.js",
+    "verify": "npm run check && npm test",
     "build": "electron-builder --win portable"
   },
   "build": {

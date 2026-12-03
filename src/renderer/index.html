@@ -436,6 +436,7 @@
                 <button data-sub="presets" class="active">Presets</button>
                 <button data-sub="automation">Automação</button>
                 <button data-sub="appearance">Aparência</button>
+                <button data-sub="about" id="btn-sub-about">Sobre<span class="update-dot hidden" id="about-update-dot"></span></button>
               </div>
             </div>
 
@@ -599,6 +600,52 @@
                     <input type="checkbox" id="chk-animations" checked />
                   </label>
                 </div>
+              </div>
+            </div>
+
+            <div id="sub-about" class="settings-subpanel">
+              <div class="flat-section">
+                <div class="about-hero">
+                  <div>
+                    <div class="section-eyebrow">SOBRE O NEXO GEAR</div>
+                    <div class="about-version-row">
+                      <strong id="about-version" class="mono">v—</strong>
+                      <span class="about-runtime mono" id="about-runtime">Electron · Node · Windows</span>
+                    </div>
+                  </div>
+                  <div class="about-actions">
+                    <button class="btn-ghost btn-xs" id="btn-open-github">GitHub</button>
+                    <button class="btn-primary btn-xs" id="btn-check-updates">Verificar atualizações</button>
+                  </div>
+                </div>
+
+                <div class="update-status-box" id="update-status-box">
+                  <div class="update-status-text" id="update-status-text">Clique em "Verificar atualizações" para consultar o GitHub Releases.</div>
+                  <button class="btn-primary btn-xs hidden" id="btn-download-update">Baixar atualização</button>
+                </div>
+
+                <label class="setting-row" style="margin-top:10px;">
+                  <div>
+                    <div class="setting-name">Verificar atualizações ao iniciar</div>
+                    <div class="setting-desc">Consulta silenciosa no GitHub Releases (desative para uso 100% offline)</div>
+                  </div>
+                  <input type="checkbox" id="chk-auto-update" checked />
+                </label>
+              </div>
+
+              <div class="flat-section">
+                <div class="wide-head">
+                  <span class="section-eyebrow">DIAGNÓSTICO HID</span>
+                  <div class="about-actions">
+                    <button class="btn-ghost btn-xs" id="btn-refresh-hid-diag">Atualizar</button>
+                    <button class="btn-primary btn-xs" id="btn-copy-hid-diag">Copiar Relatório</button>
+                  </div>
+                </div>
+
+                <div class="diag-device-grid" id="hid-diag-devices"></div>
+
+                <div class="section-eyebrow" style="margin-top:12px;margin-bottom:6px;">INTERFACES HID DETECTADAS</div>
+                <div class="hid-iface-list mono" id="hid-diag-interfaces"></div>
               </div>
             </div>
           </div>
@@ -1002,6 +1049,7 @@
   <script src="features/settings/presetsView.js"></script>
   <script src="features/settings/automationView.js"></script>
   <script src="features/settings/appearanceView.js"></script>
+  <script src="features/settings/aboutView.js"></script>
   <script src="shell/navigation.js"></script>
   <script src="shell/miniWidget.js"></script>
   <script src="shell/main.js"></script>

@@ -58,6 +58,10 @@
     window.x6Api.onEvent('preset:auto-applied', (ev) => {
       Nexo.feedback.showToast(`Auto-perfil: "${ev.presetName}" (${ev.processName})`);
     });
+
+    window.x6Api.onEvent('system:update-available', (res) => {
+      Nexo.aboutView?.handleUpdateAvailable(res);
+    });
   }
 
   async function bootstrap() {
@@ -70,6 +74,7 @@
     Nexo.presetsView.init();
     Nexo.automationView.init();
     Nexo.appearanceView.init();
+    Nexo.aboutView.init();
     bindGlobalActions();
     bindMainEvents();
 
@@ -80,6 +85,7 @@
     Nexo.appearanceView.apply(state.settings.appearance);
     Nexo.presetsView.render();
     Nexo.automationView.render();
+    Nexo.aboutView.render();
     Nexo.mouseButtonsView.render();
     Nexo.automationView.refreshRunningApps();
 

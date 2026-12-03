@@ -1,0 +1,60 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - release
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    name: Build portátil e GitHub Release
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Ler versão do package.json
+        id: pkg
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $tag = "v$version"
+          $exists = git tag -l $tag
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "tag_exists=$([bool]$exists)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Validar sintaxe e rodar testes unitários
+        run: npm run verify
+
+      - name: Gerar build portátil Windows (.exe)
+        run: npm run build
+
+      - name: Publicar GitHub Release
+        if: steps.pkg.outputs.tag_exists != 'True'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.pkg.outputs.tag }}
+          name: Nexo Gear ${{ steps.pkg.outputs.tag }}
+          generate_release_notes: true
+          files: dist/*.exe
+
+      - name: Aviso de tag já existente
+        if: steps.pkg.outputs.tag_exists == 'True'
+        shell: pwsh
+        run: Write-Host "Tag ${{ steps.pkg.outputs.tag }} já existe. Atualize 'version' no package.json para publicar uma nova release."

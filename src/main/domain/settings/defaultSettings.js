@@ -14,6 +14,7 @@ const DEFAULT_APPEARANCE = Object.freeze({
 const DEFAULT_SETTINGS = Object.freeze({
   uiVersion: CURRENT_UI_VERSION,
   autoStart: false,
+  autoUpdateCheckEnabled: true,
   dpiOsdEnabled: true,
   globalShortcutsEnabled: true,
   batteryNotifEnabled: true,

@@ -20,6 +20,11 @@ contextBridge.exposeInMainWorld('x6Api', {
   exportBackup: () => ipcRenderer.invoke('backup:export'),
   importBackup: () => ipcRenderer.invoke('backup:import'),
 
+  getAboutInfo: () => ipcRenderer.invoke('system:getAboutInfo'),
+  checkUpdates: () => ipcRenderer.invoke('system:checkUpdates'),
+  getHidDiagnostics: () => ipcRenderer.invoke('system:getHidDiagnostics'),
+  openExternal: (url) => ipcRenderer.invoke('system:openExternal', url),
+
   windowControl: (action) => ipcRenderer.send('window:control', action),
   setMiniMode: (enabled) => ipcRenderer.invoke('window:mini-mode', enabled),
   setAlwaysOnTop: (enabled) => ipcRenderer.invoke('window:always-on-top', enabled),
@@ -34,6 +39,7 @@ contextBridge.exposeInMainWorld('x6Api', {
       'preset:auto-applied',
       'pad:status',
       'window:state',
+      'system:update-available',
     ];
     if (!allowed.includes(channel)) return () => {};
     const listener = (_e, data) => cb(data);

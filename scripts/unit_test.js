@@ -27,11 +27,12 @@ function test(name, fn) {
 try {
   console.log('--- 1. settingsRepository.js (DDD Domain + Storage) ---');
   const store = require('../src/main/infrastructure/storage/settingsRepository');
-  test('Fresh defaults use #f4f4f5, uiVersion 5, globalShortcutsEnabled true', () => {
+  test('Fresh defaults use #f4f4f5, uiVersion 5, globalShortcutsEnabled true, autoUpdateCheckEnabled true', () => {
     const s = store.loadSettings();
     assert.strictEqual(s.appearance.accent, '#f4f4f5');
     assert.strictEqual(s.uiVersion, 5);
     assert.strictEqual(s.globalShortcutsEnabled, true);
+    assert.strictEqual(s.autoUpdateCheckEnabled, true);
     assert.strictEqual(s.windowBounds, null);
   });
   test('Legacy v4 #06b6d4 migrates once to #f4f4f5', () => {
@@ -96,7 +97,162 @@ try {
     assert.strictEqual(decoded.slots[1].macros[0].steps[1].delayMs, 120);
   });
 
-  console.log(`\nALL MAIN-PROCESS TESTS PASSED (${passed}/${passed})`);
-} finally {
+  console.log('--- 4. updateService.js (SCRUM-15) ---');
+  const { compareSemver, UpdateService } = require('../src/main/application/updateService');
+  test('compareSemver handles v-prefix, equal, newer, older, and prerelease', () => {
+    assert.strictEqual(compareSemver('5.3.0', 'v5.4.0'), 1);
+    assert.strictEqual(compareSemver('5.3.0', 'v5.3.0'), 0);
+    assert.strictEqual(compareSemver('5.3.0', '5.2.9'), -1);
+    assert.strictEqual(compareSemver('5.3.0', 'v5.3.0-beta.1'), 0);
+    assert.strictEqual(compareSemver('5.3.0', '6.0.0'), 1);
+  });
+
+  const asyncTests = [
+    async () => {
+      const svc = new UpdateService({
+        currentVersion: '5.3.0',
+        repoOwner: 'Marcos-paulo01',
+        repoName: 'Nexo-Gear',
+        httpGet: async () => ({
+          statusCode: 200,
+          body: JSON.stringify({
+            tag_name: 'v5.4.0',
+            html_url: 'https://github.com/Marcos-paulo01/Nexo-Gear/releases/tag/v5.4.0',
+            body: 'Melhorias de UX',
+            published_at: '2026-12-03T00:00:00Z',
+          }),
+        }),
+      });
+      const res = await svc.checkForUpdates();
+      assert.strictEqual(res.status, 'update-available');
+      assert.strictEqual(res.latestVersion, '5.4.0');
+      assert.strictEqual(res.releaseUrl, 'https://github.com/Marcos-paulo01/Nexo-Gear/releases/tag/v5.4.0');
+      passed++;
+      console.log('  PASS: UpdateService detects update-available (200)');
+    },
+    async () => {
+      const svc = new UpdateService({
+        currentVersion: '5.3.0',
+        repoOwner: 'Marcos-paulo01',
+        repoName: 'Nexo-Gear',
+        httpGet: async () => ({
+          statusCode: 200,
+          body: JSON.stringify({ tag_name: 'v5.3.0' }),
+        }),
+      });
+      const res = await svc.checkForUpdates();
+      assert.strictEqual(res.status, 'up-to-date');
+      passed++;
+      console.log('  PASS: UpdateService detects up-to-date (200)');
+    },
+    async () => {
+      const svc = new UpdateService({
+        currentVersion: '5.3.0',
+        repoOwner: 'Marcos-paulo01',
+        repoName: 'Nexo-Gear',
+        httpGet: async () => ({ statusCode: 404, body: '{"message":"Not Found"}' }),
+      });
+      const res = await svc.checkForUpdates();
+      assert.strictEqual(res.status, 'no-releases');
+      passed++;
+      console.log('  PASS: UpdateService handles 404 (no-releases) gracefully');
+    },
+    async () => {
+      const svc = new UpdateService({
+        currentVersion: '5.3.0',
+        repoOwner: 'Marcos-paulo01',
+        repoName: 'Nexo-Gear',
+        httpGet: async () => { throw new Error('ENOTFOUND'); },
+      });
+      const res = await svc.checkForUpdates();
+      assert.strictEqual(res.status, 'error');
+      assert(res.error && res.error.length > 0);
+      passed++;
+      console.log('  PASS: UpdateService handles network failure gracefully');
+    },
+  ];
+
+  console.log('--- 5. diagnosticsService.js (SCRUM-15) ---');
+  const { formatHexId, DiagnosticsService } = require('../src/main/application/diagnosticsService');
+  test('formatHexId formats numbers as 0xXXXX and handles null/undefined', () => {
+    assert.strictEqual(formatHexId(0x25a7), '0x25A7');
+    assert.strictEqual(formatHexId(0x000b), '0x000B');
+    assert.strictEqual(formatHexId(null), '—');
+    assert.strictEqual(formatHexId(undefined), '—');
+  });
+  test('DiagnosticsService collects mouse, gamepad, filtered HID interfaces, and reportText', () => {
+    const svc = new DiagnosticsService({
+      appVersion: '5.3.0',
+      mouseService: {
+        getStatus: () => ({
+          connected: true,
+          device: {
+            product: 'Attack Shark X6',
+            manufacturer: 'Beken',
+            vendorId: 0x1d57,
+            productId: 0xfa60,
+            connectionType: '2.4 GHz Wireless',
+          },
+          battery: { percent: 85, charging: false },
+        }),
+      },
+      gamepadAdapter: {
+        scan: () => ({
+          connected: true,
+          mode: 'xinput',
+          product: '8BitDo Ultimate 2.4G (XInput)',
+          productId: 0x3106,
+        }),
+      },
+      listHidDevices: () => ([
+        { vendorId: 0x1d57, productId: 0xfa60, interface: 2, usagePage: 0x0b, product: 'Attack Shark X6' },
+        { vendorId: 0x2dc8, productId: 0x3106, interface: 0, usagePage: 0x01, product: '8BitDo Ultimate' },
+        { vendorId: 0x046d, productId: 0xc52b, interface: 1, usagePage: 0x01, product: 'Other Device' },
+      ]),
+    });
+    const diag = svc.getHidDiagnostics();
+    assert.strictEqual(diag.totalHidCount, 3);
+    assert.strictEqual(diag.hidInterfaces.length, 2);
+    assert.strictEqual(diag.mouse.vendorIdHex, '0x1D57');
+    assert.strictEqual(diag.mouse.productIdHex, '0xFA60');
+    assert.strictEqual(diag.gamepad.vendorIdHex, '0x2DC8');
+    assert.strictEqual(diag.gamepad.productIdHex, '0x3106');
+    assert(diag.reportText.includes('Nexo Gear v5.3.0'));
+    assert(diag.reportText.includes('0x1D57'));
+    assert(diag.reportText.includes('0x3106'));
+  });
+  test('DiagnosticsService handles node-hid errors and offline devices safely', () => {
+    const svc = new DiagnosticsService({
+      appVersion: '5.3.0',
+      mouseService: { getStatus: () => ({ connected: false, device: null, battery: null }) },
+      gamepadAdapter: { scan: () => ({ connected: false, mode: 'disconnected', product: null, productId: null }) },
+      listHidDevices: () => { throw new Error('HID driver busy'); },
+    });
+    const diag = svc.getHidDiagnostics();
+    assert.strictEqual(diag.hidInterfaces.length, 0);
+    assert.strictEqual(diag.hidError, 'HID driver busy');
+    assert(diag.reportText.includes('HID driver busy'));
+  });
+
+  console.log('--- 6. ipcRouter.js URL safety (SCRUM-15) ---');
+  const { isSafeExternalUrl } = require('../src/main/presentation/ipcRouter');
+  test('isSafeExternalUrl only allows valid https URLs', () => {
+    assert.strictEqual(isSafeExternalUrl('https://github.com/Marcos-paulo01/Nexo-Gear/releases'), true);
+    assert.strictEqual(isSafeExternalUrl('http://github.com/Marcos-paulo01/Nexo-Gear'), false);
+    assert.strictEqual(isSafeExternalUrl('file:///C:/Windows/System32'), false);
+    assert.strictEqual(isSafeExternalUrl('javascript:alert(1)'), false);
+    assert.strictEqual(isSafeExternalUrl(''), false);
+  });
+
+  Promise.all(asyncTests.map(fn => fn())).then(() => {
+    console.log(`\nALL MAIN-PROCESS TESTS PASSED (${passed}/${passed})`);
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }).catch((err) => {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+    console.error(err);
+    process.exit(1);
+  });
+} catch (err) {
   fs.rmSync(tmpDir, { recursive: true, force: true });
+  throw err;
 }

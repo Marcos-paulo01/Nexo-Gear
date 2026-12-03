@@ -10,6 +10,9 @@ const MouseService = require('./application/mouseService');
 const AutoProfileService = require('./application/autoProfileService');
 const BatteryNotificationService = require('./application/batteryNotificationService');
 const ShortcutService = require('./application/shortcutService');
+const { UpdateService } = require('./application/updateService');
+const { DiagnosticsService } = require('./application/diagnosticsService');
+const pkg = require('../../package.json');
 
 const MainWindowController = require('./presentation/mainWindowController');
 const TrayController = require('./presentation/trayController');
@@ -52,6 +55,16 @@ const windowController = new MainWindowController({
 const sendToRenderer = (channel, data) => windowController.send(channel, data);
 
 const mouseService = new MouseService({ hidAdapter, osd, getSettings, sendToRenderer });
+const updateService = new UpdateService({
+  currentVersion: pkg.version,
+  repoOwner: 'Marcos-paulo01',
+  repoName: 'Nexo-Gear',
+});
+const diagnosticsService = new DiagnosticsService({
+  mouseService,
+  gamepadAdapter,
+  appVersion: pkg.version,
+});
 const autoProfileService = new AutoProfileService({
   appMonitor, mouseService, presetRepository, osd, getSettings, sendToRenderer,
 });
@@ -100,7 +113,8 @@ app.whenReady().then(() => {
 
   registerIpcRoutes({
     windowController, trayController, mouseService, gamepadAdapter,
-    appMonitor, osd, presetRepository, getSettings, updateSettings, onQuit: quitApp,
+    appMonitor, osd, presetRepository, updateService, diagnosticsService,
+    getSettings, updateSettings, onQuit: quitApp,
   });
 
   hidAdapter.on('connected', (info) => {
@@ -149,6 +163,18 @@ app.whenReady().then(() => {
   shortcutService.sync();
   hidAdapter.startWatcher();
   gamepadAdapter.startWatcher();
+
+  if (getSettings().autoUpdateCheckEnabled !== false) {
+    setTimeout(() => {
+      updateService.checkForUpdates()
+        .then((res) => {
+          if (res && res.status === 'update-available') {
+            sendToRenderer('system:update-available', res);
+          }
+        })
+        .catch(() => {});
+    }, 4000);
+  }
 });
 
 app.on('before-quit', () => {

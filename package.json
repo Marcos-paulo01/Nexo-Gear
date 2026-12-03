@@ -1,0 +1,46 @@
+{
+  "name": "attack-shark-x6-hub",
+  "version": "5.3.0",
+  "description": "Nexo Gear — Central de periféricos para Attack Shark X6 e 8BitDo Ultimate",
+  "main": "src/main/bootstrap.js",
+  "scripts": {
+    "start": "electron .",
+    "probe": "node scripts/probe.js",
+    "build": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "com.local.nexogear",
+    "productName": "Nexo Gear",
+    "npmRebuild": false,
+    "asarUnpack": [
+      "**/node_modules/node-hid/**"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false
+    }
+  },
+  "dependencies": {
+    "node-hid": "^3.2.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  }
+}

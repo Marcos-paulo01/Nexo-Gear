@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:;" />
+  <title>Nexo Gear</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="mode-home">
+  <div class="window-frame">
+
+    <header class="titlebar">
+      <div class="titlebar-left">
+        <img class="brand-logo" src="assets/app-icon.png" alt="" />
+        <div class="breadcrumb" id="breadcrumb">
+          <button class="crumb-btn active" id="crumb-home" title="Voltar à seleção de dispositivos">Nexo Gear</button>
+          <span class="crumb-sep hidden" id="crumb-sep">/</span>
+          <button class="crumb-btn hidden" id="crumb-device" title="Alternar dispositivo">Attack Shark X6</button>
+        </div>
+      </div>
+
+      <div class="titlebar-right">
+        <div class="window-controls">
+          <button id="btn-mini-mode" title="Modo Mini-Widget (Segundo Monitor)">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="11" y="11" width="8" height="7" rx="1" fill="currentColor" stroke="none"/></svg>
+          </button>
+          <button id="btn-minimize" title="Minimizar">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <button id="btn-maximize" title="Maximizar / Restaurar">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="1.5"/></svg>
+          </button>
+          <button id="btn-tray" title="Ocultar na bandeja">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <button id="btn-close" class="close" title="Sair">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <section id="mini-widget" class="mini-widget hidden">
+      <div class="mini-top">
+        <div class="mini-brand">
+          <img class="brand-logo" src="assets/app-icon.png" alt="" />
+          <span class="mini-title">Nexo Gear</span>
+          <span class="mini-dot" id="mini-mouse-dot" title="Attack Shark X6"></span>
+          <span class="mini-batt mono" id="mini-batt">—</span>
+          <span class="mini-sep">·</span>
+          <span class="mini-dot" id="mini-pad-dot" title="8BitDo Ultimate"></span>
+          <span class="mini-pad-lbl">8BitDo</span>
+        </div>
+        <div class="mini-actions">
+          <button class="mini-icon-btn active" id="btn-mini-pin" title="Sempre no topo">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+          </button>
+          <button class="mini-icon-btn" id="btn-mini-expand" title="Voltar ao modo completo">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="mini-bottom">
+        <div class="mini-dpi mono">
+          <strong id="mini-dpi">800</strong><span>DPI</span>
+        </div>
+        <div class="profile-switcher" id="mini-profile-pills">
+          <span class="profile-label">Perfil</span>
+          <button data-profile="1" class="active">1</button>
+          <button data-profile="2">2</button>
+          <button data-profile="3">3</button>
+          <button data-profile="4">4</button>
+          <button data-profile="5">5</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-home" class="home-studio">
+      <div class="home-split">
+
+        <div class="home-pane" id="hero-card-mouse" role="button" tabindex="0">
+          <div class="home-pane-top">
+            <div class="status-inline">
+              <span class="status-dot" id="home-mouse-dot"></span>
+              <span id="home-mouse-status">Procurando...</span>
+            </div>
+            <div class="home-batt mono" id="home-batt-pct">—</div>
+          </div>
+
+          <div class="home-pane-visual">
+            <img src="assets/mouse-iso.png" alt="Attack Shark X6" draggable="false" />
+          </div>
+
+          <div class="home-pane-foot">
+            <h2>Attack Shark X6</h2>
+            <div class="home-specs mono" id="home-mouse-specs">PAW3395 · 1000 Hz · Perfil 1</div>
+          </div>
+        </div>
+
+        <div class="home-pane" id="hero-card-pad" role="button" tabindex="0">
+          <div class="home-pane-top">
+            <div class="status-inline">
+              <span class="status-dot" id="home-pad-dot"></span>
+              <span id="home-pad-status">Verificando...</span>
+            </div>
+            <span class="home-batt mono" id="home-pad-slot">Perfil 1</span>
+          </div>
+
+          <div class="home-pane-visual">
+            <img src="assets/pad-front.png" alt="8BitDo Ultimate 2.4G" draggable="false" />
+          </div>
+
+          <div class="home-pane-foot">
+            <h2>8BitDo Ultimate 2.4G</h2>
+            <div class="home-specs mono" id="home-pad-specs">Chongyun · P1/P2 · Hall Effect</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="home-settings-fab" id="btn-home-settings" title="Configurações do Software">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </section>
+
+    <div class="workspace-shell">
+
+      <aside class="rail" id="nav-rail">
+        <div class="rail-top">
+          <button class="rail-item" id="btn-rail-home" data-tooltip="Meus Dispositivos">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            <span class="rail-label">Home</span>
+          </button>
+        </div>
+
+        <div class="rail-divider"></div>
+
+        <nav class="rail-nav">
+
+          <div id="nav-mouse-group" class="nav-group">
+            <button class="rail-item nav-item active" data-tab="dpi" data-tooltip="DPI & Sensor">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
+              <span class="rail-label">DPI</span>
+            </button>
+            <button class="rail-item nav-item" data-tab="buttons" data-tooltip="Botões">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="6"/><line x1="12" y1="6" x2="12" y2="10"/></svg>
+              <span class="rail-label">Botões</span>
+            </button>
+            <button class="rail-item nav-item" data-tab="performance" data-tooltip="Desempenho & Energia">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span class="rail-label">Desempenho</span>
+            </button>
+            <button class="rail-item nav-item" data-tab="lighting" data-tooltip="Iluminação LED">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+              <span class="rail-label">LED</span>
+            </button>
+            <button class="rail-item nav-item" data-tab="diagnostics" data-tooltip="Diagnóstico">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              <span class="rail-label">Diagnóstico</span>
+            </button>
+          </div>
+
+          <div id="nav-pad-group" class="nav-group hidden">
+            <button class="rail-item nav-item" data-tab="pad-buttons" data-tooltip="Botões & P1/P2">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg>
+              <span class="rail-label">Botões</span>
+            </button>
+            <button class="rail-item nav-item" data-tab="pad-axes" data-tooltip="Analógicos & Gatilhos">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>
+              <span class="rail-label">Eixos</span>
+            </button>
+            <button class="rail-item nav-item" data-tab="pad-macros" data-tooltip="Macros">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+              <span class="rail-label">Macros</span>
+            </button>
+            <button class="rail-item nav-item" data-tab="pad-rumble" data-tooltip="Vibração">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v4"/><path d="M6 7v10"/><path d="M10 4v16"/><path d="M14 7v10"/><path d="M18 10v4"/><path d="M22 11v2"/></svg>
+              <span class="rail-label">Vibração</span>
+            </button>
+          </div>
+        </nav>
+
+        <div class="rail-bottom">
+          <div class="rail-divider"></div>
+          <button class="rail-item nav-item" id="btn-rail-settings" data-tab="settings" data-tooltip="Configurações">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span class="rail-label">Config</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="stage-area" id="hardware-stage">
+
+        <section class="device-stage" id="stage-mouse">
+          <div class="stage-top-bar">
+            <div class="stage-identity">
+              <h1>Attack Shark X6</h1>
+              <span class="status-pill" id="status-pill">
+                <span class="dot"></span>
+                <span id="status-text">Procurando</span>
+              </span>
+              <span class="stage-conn mono" id="conn-type">—</span>
+            </div>
+
+            <div class="stage-top-controls">
+              <div class="profile-switcher" id="profile-pills" title="Perfil salvo no mouse">
+                <span class="profile-label">Perfil</span>
+                <button data-profile="1" class="active">1</button>
+                <button data-profile="2">2</button>
+                <button data-profile="3">3</button>
+                <button data-profile="4">4</button>
+                <button data-profile="5">5</button>
+              </div>
+              <button class="icon-btn" id="btn-sync" title="Ler configurações do mouse">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="stage-canvas">
+            <div class="stage-led-glow" id="stage-led-glow"></div>
+
+            <div class="stage-floating-tools hidden" id="stage-mouse-toolbar">
+              <div class="segmented compact-seg" id="stage-views">
+                <button data-view="iso" class="active">Isométrica</button>
+                <button data-view="front">Frontal</button>
+              </div>
+              <button class="btn-ghost btn-zoom-reset hidden" id="btn-zoom-reset">Vista geral</button>
+            </div>
+
+            <div class="mouse-viewport" id="mouse-viewport">
+              <div class="mouse-camera" id="mouse-camera">
+                <img id="mouse-photo" src="assets/mouse-iso.png" alt="Attack Shark X6" draggable="false" />
+                <div class="hotspots-layer hidden" id="hotspots-layer"></div>
+              </div>
+            </div>
+
+            <div class="stage-dpi-badge mono" id="stage-dpi-pill">
+              <span class="stage-dpi-dot" id="stage-dpi-dot"></span>
+              <strong id="stage-dpi-val">800</strong>
+              <span>DPI</span>
+            </div>
+
+            <div class="stage-caption hidden" id="stage-hint">Clique em um ponto no mouse para mapear</div>
+            <div class="offline-pill hidden" id="mouse-offline-pill">Mouse desconectado — mova para acordar ou conecte o cabo USB-C</div>
+          </div>
+
+          <div class="stage-bottom-bar">
+            <div class="stage-batt-wrap">
+              <span class="mono stage-batt-pct" id="battery-val">—</span>
+              <div class="battery-bar">
+                <div class="battery-fill" id="battery-fill" style="width: 0%"></div>
+              </div>
+              <span class="stage-batt-sub" id="battery-sub">Aguardando...</span>
+            </div>
+            <div class="stage-telemetry mono" id="stage-mouse-specs">PAW3395 · 1000 Hz · LOD 1 mm</div>
+          </div>
+        </section>
+
+        <section class="device-stage hidden" id="stage-pad">
+          <div class="stage-top-bar">
+            <div class="stage-identity">
+              <h1>8BitDo Ultimate 2.4G</h1>
+              <span class="pad-status-inline" id="pad-mode-banner">Verificando...</span>
+            </div>
+
+            <div class="stage-top-controls">
+              <div class="profile-switcher" id="pad-profile-pills" title="Perfil salvo no controle">
+                <span class="profile-label">Perfil</span>
+                <button data-slot="0" class="active">P1</button>
+                <button data-slot="1">P2</button>
+                <button data-slot="2">P3</button>
+              </div>
+              <button class="icon-btn" id="btn-pad-reset-slot" title="Restaurar padrão deste perfil">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="stage-canvas">
+            <div class="stage-floating-tools hidden" id="stage-pad-toolbar">
+              <div class="segmented compact-seg" id="pad-stage-views">
+                <button data-view="front" class="active">Frente</button>
+                <button data-view="top">Topo</button>
+                <button data-view="back">Verso (P1/P2)</button>
+              </div>
+              <button class="btn-ghost btn-zoom-reset hidden" id="btn-pad-zoom-reset">Vista geral</button>
+            </div>
+
+            <div class="mouse-viewport" id="pad-viewport">
+              <div class="mouse-camera" id="pad-camera">
+                <img id="pad-photo" src="assets/pad-front.png" alt="8BitDo Ultimate 2.4G" draggable="false" />
+                <div class="hotspots-layer hidden" id="pad-hotspots"></div>
+              </div>
+            </div>
+
+            <div class="stage-caption hidden" id="pad-stage-hint">Clique em um ponto no controle para mapear</div>
+            <div class="offline-pill hidden" id="pad-offline-pill">Controle offline — ligue o 8BitDo ou conecte o receptor 2.4G</div>
+          </div>
+
+          <div class="stage-bottom-bar">
+            <div class="pad-name-inline">
+              <span class="mono muted-lbl">PERFIL</span>
+              <input type="text" id="pad-profile-name" maxlength="28" placeholder="Nome do perfil..." />
+            </div>
+            <div class="stage-telemetry mono">Chongyun · Hall Effect · P1/P2</div>
+          </div>
+        </section>
+
+        <section class="wide-stage hidden" id="pad-axes-stage">
+          <div class="wide-section">
+            <div class="wide-head">
+              <span class="section-eyebrow">TESTADOR DE BOTÕES AO VIVO</span>
+              <span class="mono muted-lbl" id="pad-live-name">Aperte qualquer botão no controle</span>
+            </div>
+            <div class="live-btn-grid" id="pad-live-buttons"></div>
+          </div>
+
+          <div class="wide-section wide-sticks-row">
+
+            <div class="stick-bench">
+              <div class="wide-head">
+                <span class="section-eyebrow">ANALÓGICO ESQUERDO (LS)</span>
+                <span class="mono value-readout" id="stick-live-left">0.00, 0.00</span>
+              </div>
+              <div class="stick-dual-viz">
+                <div class="stick-visualizer">
+                  <div class="stick-pad">
+                    <canvas class="circ-canvas" id="circ-canvas-left" width="128" height="128"></canvas>
+                    <div class="stick-cross-h"></div>
+                    <div class="stick-cross-v"></div>
+                    <div class="stick-dz" id="stick-dz-left"></div>
+                    <div class="stick-dot" id="stick-dot-left"></div>
+                  </div>
+                  <div class="circ-meta mono">Erro <strong id="circ-err-left">—</strong></div>
+                </div>
+                <div class="curve-wrap">
+                  <canvas class="curve-canvas" id="curve-canvas-left" width="132" height="128"></canvas>
+                  <div class="circ-meta">Curva</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="stick-bench">
+              <div class="wide-head">
+                <span class="section-eyebrow">ANALÓGICO DIREITO (RS)</span>
+                <span class="mono value-readout" id="stick-live-right">0.00, 0.00</span>
+              </div>
+              <div class="stick-dual-viz">
+                <div class="stick-visualizer">
+                  <div class="stick-pad">
+                    <canvas class="circ-canvas" id="circ-canvas-right" width="128" height="128"></canvas>
+                    <div class="stick-cross-h"></div>
+                    <div class="stick-cross-v"></div>
+                    <div class="stick-dz" id="stick-dz-right"></div>
+                    <div class="stick-dot" id="stick-dot-right"></div>
+                  </div>
+                  <div class="circ-meta mono">Erro <strong id="circ-err-right">—</strong></div>
+                </div>
+                <div class="curve-wrap">
+                  <canvas class="curve-canvas" id="curve-canvas-right" width="132" height="128"></canvas>
+                  <div class="circ-meta">Curva</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wide-section wide-triggers-row">
+            <div class="trigger-live-col">
+              <div class="wide-head"><span class="section-eyebrow">GATILHO ESQUERDO (LT)</span></div>
+              <div class="live-trigger-bar"><div class="live-trigger-fill" id="live-lt-fill"></div></div>
+            </div>
+            <div class="trigger-live-col">
+              <div class="wide-head"><span class="section-eyebrow">GATILHO DIREITO (RT)</span></div>
+              <div class="live-trigger-bar"><div class="live-trigger-fill" id="live-rt-fill"></div></div>
+            </div>
+            <button class="btn-ghost" id="btn-reset-circ">Zerar Circularidade</button>
+          </div>
+        </section>
+
+        <section id="tab-diagnostics" class="wide-stage hidden">
+          <div class="wide-section diag-top-section">
+            <div class="wide-head">
+              <span class="section-eyebrow">POLLING RATE AO VIVO (HZ)</span>
+              <button class="btn-ghost btn-xs" id="btn-reset-hz">Resetar</button>
+            </div>
+            <div class="diag-stats">
+              <div class="diag-stat"><span class="label">ATUAL</span><strong class="mono" id="hz-current">0 Hz</strong></div>
+              <div class="diag-stat"><span class="label">PICO</span><strong class="mono" id="hz-peak">0 Hz</strong></div>
+              <div class="diag-stat"><span class="label">MÉDIA</span><strong class="mono" id="hz-avg">0 Hz</strong></div>
+            </div>
+            <div class="hz-zone" id="hz-test-zone">
+              <canvas id="hz-canvas"></canvas>
+              <div class="hz-overlay-hint">Mova o mouse em círculos rápidos aqui</div>
+            </div>
+          </div>
+
+          <div class="wide-section">
+            <div class="wide-head">
+              <span class="section-eyebrow">DETECTOR DE DUPLO-CLIQUE (SWITCHES)</span>
+              <button class="btn-ghost btn-xs" id="btn-reset-dc">Zerar</button>
+            </div>
+            <div class="diag-stats">
+              <div class="diag-stat"><span class="label">CLIQUES</span><strong class="mono" id="dc-total">0</strong></div>
+              <div class="diag-stat"><span class="label">DUPLO-CLIQUES (&lt;80MS)</span><strong class="mono" id="dc-faults">0</strong></div>
+              <div class="diag-stat"><span class="label">ÚLTIMO INTERVALO</span><strong class="mono" id="dc-last">—</strong></div>
+            </div>
+            <div class="dc-click-pad" id="dc-click-pad">Clique aqui (Esquerdo, Direito ou Meio)</div>
+            <div class="dc-status" id="dc-status">Aguardando cliques na área acima.</div>
+          </div>
+
+          <div class="wide-section">
+            <div class="wide-head">
+              <span class="section-eyebrow">TESTE DE SCROLL / ENCODER (JUMP DETECTOR)</span>
+              <button class="btn-ghost btn-xs" id="btn-reset-scroll">Zerar</button>
+            </div>
+            <div class="diag-stats">
+              <div class="diag-stat"><span class="label">PASSOS ↑</span><strong class="mono" id="sc-up">0</strong></div>
+              <div class="diag-stat"><span class="label">PASSOS ↓</span><strong class="mono" id="sc-down">0</strong></div>
+              <div class="diag-stat"><span class="label">SCROLL JUMPS</span><strong class="mono" id="sc-jumps">0</strong></div>
+            </div>
+            <div class="scroll-pad" id="scroll-test-zone">Role a rodinha continuamente para cima ou para baixo aqui</div>
+            <div class="dc-status" id="sc-status">Role continuamente em uma direção para detectar pulos reversos no encoder.</div>
+          </div>
+        </section>
+
+        <section id="tab-settings" class="settings-stage hidden">
+          <div class="settings-shell">
+            <div class="settings-topbar">
+              <h1>Configurações</h1>
+              <div class="segmented compact-seg" id="settings-subtabs">
+                <button data-sub="presets" class="active">Presets</button>
+                <button data-sub="automation">Automação</button>
+                <button data-sub="appearance">Aparência</button>
+              </div>
+            </div>
+
+            <div id="sub-presets" class="settings-subpanel active">
+              <div class="flat-section">
+                <div class="section-eyebrow">NOVO PRESET</div>
+                <div class="preset-create-row">
+                  <input type="text" id="input-preset-name" placeholder="Nome do preset (ex: Valorant, Trabalho)" />
+                  <button class="btn-primary" id="btn-save-preset">Salvar Atual</button>
+                </div>
+              </div>
+
+              <div class="flat-section">
+                <div class="wide-head">
+                  <span class="section-eyebrow">BIBLIOTECA DE PRESETS</span>
+                  <div style="display:flex;gap:8px;">
+                    <button class="btn-ghost btn-xs" id="btn-export-backup">Exportar JSON</button>
+                    <button class="btn-ghost btn-xs" id="btn-import-backup">Importar JSON</button>
+                  </div>
+                </div>
+                <div id="presets-list" class="list-stack"></div>
+              </div>
+            </div>
+
+            <div id="sub-automation" class="settings-subpanel">
+              <div class="flat-section">
+                <div class="section-eyebrow">WINDOWS</div>
+                <div class="setting-rows">
+                  <label class="setting-row">
+                    <div>
+                      <div class="setting-name">Iniciar com o Windows</div>
+                      <div class="setting-desc">Minimizado na bandeja</div>
+                    </div>
+                    <input type="checkbox" id="chk-autostart" />
+                  </label>
+
+                  <div class="setting-row">
+                    <div>
+                      <div class="setting-name">OSD ao trocar DPI</div>
+                      <div class="setting-desc">Aviso discreto no canto da tela</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;">
+                      <button class="btn-ghost btn-xs" id="btn-test-osd">Testar</button>
+                      <input type="checkbox" id="chk-osd" />
+                    </div>
+                  </div>
+
+                  <label class="setting-row">
+                    <div>
+                      <div class="setting-name">Atalhos globais de teclado</div>
+                      <div class="setting-desc">Ctrl+Alt+1..5 troca perfil do mouse · Ctrl+Alt+N abre/oculta o Nexo Gear</div>
+                    </div>
+                    <input type="checkbox" id="chk-global-shortcuts" />
+                  </label>
+
+                  <label class="setting-row">
+                    <div>
+                      <div class="setting-name">Notificações de bateria</div>
+                      <div class="setting-desc">Alerta de bateria baixa e 100%</div>
+                    </div>
+                    <input type="checkbox" id="chk-batt-notif" />
+                  </label>
+                </div>
+
+                <div class="sub-slider">
+                  <div class="block-head">
+                    <span>Limite de bateria baixa</span>
+                    <span class="mono value-readout" id="val-batt-low">20%</span>
+                  </div>
+                  <input type="range" id="range-batt-low" min="10" max="40" step="10" value="20" />
+                </div>
+              </div>
+
+              <div class="flat-section">
+                <div class="section-eyebrow">TROCA AUTOMÁTICA POR JOGO / APP</div>
+                <label class="setting-row">
+                  <div>
+                    <div class="setting-name">Detecção de janela ativa</div>
+                    <div class="setting-desc">Aplica preset quando o executável entra em foco</div>
+                  </div>
+                  <input type="checkbox" id="chk-autoprofile" />
+                </label>
+
+                <div class="rule-default-row">
+                  <div class="setting-name">Preset padrão (Desktop)</div>
+                  <select id="sel-default-preset"></select>
+                </div>
+
+                <div class="rule-add-box">
+                  <input type="text" id="input-rule-exe" placeholder="Executável (ex: cs2.exe)" />
+                  <select id="sel-running-apps" title="Apps abertos agora">
+                    <option value="">Apps abertos...</option>
+                  </select>
+                  <button class="btn-ghost btn-xs" id="btn-refresh-apps" title="Atualizar lista">↻</button>
+                  <select id="sel-rule-preset"></select>
+                  <button class="btn-primary" id="btn-add-rule">Adicionar</button>
+                </div>
+
+                <div id="rules-list" class="list-stack"></div>
+              </div>
+            </div>
+
+            <div id="sub-appearance" class="settings-subpanel">
+              <div class="flat-section">
+                <div class="wide-head">
+                  <span class="section-eyebrow">TEMA</span>
+                  <button class="btn-ghost btn-xs" id="btn-reset-appearance">Restaurar Padrão</button>
+                </div>
+                <div class="theme-grid" id="theme-grid">
+                  <button class="theme-card" data-theme="obsidian"><span class="theme-swatch" style="background:#09090b;"></span><span>Obsidiana</span></button>
+                  <button class="theme-card" data-theme="midnight"><span class="theme-swatch" style="background:#0f172a;"></span><span>Ardósia</span></button>
+                  <button class="theme-card" data-theme="cyber"><span class="theme-swatch" style="background:#171024;"></span><span>Ametista</span></button>
+                  <button class="theme-card" data-theme="crimson"><span class="theme-swatch" style="background:#1c1013;"></span><span>Rubi</span></button>
+                  <button class="theme-card" data-theme="emerald"><span class="theme-swatch" style="background:#0d1915;"></span><span>Pinho</span></button>
+                  <button class="theme-card" data-theme="light"><span class="theme-swatch" style="background:#f4f4f5;"></span><span>Claro</span></button>
+                </div>
+              </div>
+
+              <div class="flat-section flat-grid-2">
+                <div>
+                  <div class="section-eyebrow" style="margin-bottom:10px;">COR DE DESTAQUE</div>
+                  <div class="accent-swatches" id="accent-swatches">
+                    <button class="accent-dot" data-accent="#f4f4f5" style="background:#f4f4f5" title="Branco Puro"></button>
+                    <button class="accent-dot" data-accent="#f97316" style="background:#f97316" title="Laranja"></button>
+                    <button class="accent-dot" data-accent="#06b6d4" style="background:#06b6d4" title="Ciano"></button>
+                    <button class="accent-dot" data-accent="#3b82f6" style="background:#3b82f6" title="Azul"></button>
+                    <button class="accent-dot" data-accent="#8b5cf6" style="background:#8b5cf6" title="Violeta"></button>
+                    <button class="accent-dot" data-accent="#10b981" style="background:#10b981" title="Verde"></button>
+                    <button class="accent-dot" data-accent="#ef4444" style="background:#ef4444" title="Vermelho"></button>
+                    <input type="color" id="input-accent-custom" value="#f4f4f5" title="Cor livre" />
+                  </div>
+                </div>
+
+                <div>
+                  <div class="block-head" style="margin-bottom:10px;">
+                    <span class="section-eyebrow">TRANSPARÊNCIA</span>
+                    <span class="mono value-readout" id="val-opacity">94%</span>
+                  </div>
+                  <input type="range" id="range-opacity" min="55" max="100" step="1" value="94" />
+                </div>
+              </div>
+
+              <div class="flat-section flat-grid-2">
+                <div>
+                  <div class="section-eyebrow" style="margin-bottom:10px;">POSIÇÃO DO RAIL</div>
+                  <div class="segmented" id="layout-group">
+                    <button data-layout="sidebar-left">Esquerda</button>
+                    <button data-layout="sidebar-right">Direita</button>
+                    <button data-layout="topbar">Topo</button>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="section-eyebrow" style="margin-bottom:10px;">DENSIDADE & MOVIMENTO</div>
+                  <div class="segmented" id="density-group">
+                    <button data-density="comfortable">Normal</button>
+                    <button data-density="compact">Compacto</button>
+                  </div>
+                  <label class="setting-row" style="margin-top:8px;">
+                    <span class="setting-name">Animações fluidas</span>
+                    <input type="checkbox" id="chk-animations" checked />
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <aside class="inspector-pane" id="inspector-pane">
+        <div class="inspector-scroll">
+
+          <section id="tab-dpi" class="tab-panel active">
+            <div class="insp-section">
+              <div class="insp-head">
+                <span class="section-eyebrow" id="dpi-ed-badge">ESTÁGIO 1</span>
+                <label class="inline-switch">
+                  <span>Ativo</span>
+                  <input type="checkbox" id="dpi-ed-enabled" />
+                </label>
+              </div>
+
+              <div class="dpi-hero-row">
+                <div class="dpi-input-wrap">
+                  <input type="number" id="dpi-ed-num" min="50" max="26000" step="50" value="800" />
+                  <span class="mono">DPI</span>
+                </div>
+                <input type="color" id="dpi-ed-color" title="Cor do LED para este estágio" />
+              </div>
+
+              <div class="dpi-ruler" aria-hidden="true">
+                <span></span><span></span><span class="tall"></span><span></span><span></span><span class="tall"></span>
+                <span></span><span></span><span class="tall"></span><span></span><span></span><span class="tall"></span>
+                <span></span><span></span><span class="tall"></span><span></span><span></span><span class="tall"></span>
+                <span></span><span></span><span class="tall"></span><span></span><span></span><span class="tall"></span>
+              </div>
+              <input type="range" id="dpi-ed-range" min="50" max="26000" step="50" value="800" />
+
+              <div class="dpi-quick-vals" id="dpi-quick-vals">
+                <button data-dpi="400">400</button>
+                <button data-dpi="800">800</button>
+                <button data-dpi="1200">1200</button>
+                <button data-dpi="1600">1600</button>
+                <button data-dpi="2400">2400</button>
+                <button data-dpi="3200">3200</button>
+              </div>
+            </div>
+
+            <div class="insp-section">
+              <div class="insp-head">
+                <span class="section-eyebrow">ESTÁGIOS (1–8)</span>
+                <span class="mono muted-lbl">PASSO 50</span>
+              </div>
+              <div id="dpi-stages-list" class="dpi-strip"></div>
+            </div>
+
+            <div class="insp-section">
+              <div class="insp-head">
+                <span class="section-eyebrow">LIFT-OFF DISTANCE (LOD)</span>
+              </div>
+              <div class="segmented" id="lod-group">
+                <button data-lod="0">1 mm</button>
+                <button data-lod="1">2 mm</button>
+                <button data-lod="2">3 mm</button>
+              </div>
+            </div>
+
+            <div class="insp-section">
+              <div class="insp-head"><span class="section-eyebrow">SENSOR PAW3395</span></div>
+              <div class="setting-rows">
+                <label class="setting-row">
+                  <span class="setting-name">Motion Sync</span>
+                  <input type="checkbox" id="chk-motion-sync" />
+                </label>
+                <label class="setting-row">
+                  <span class="setting-name">Angle Snapping</span>
+                  <input type="checkbox" id="chk-angle-snap" />
+                </label>
+                <label class="setting-row">
+                  <span class="setting-name">Ripple Control</span>
+                  <input type="checkbox" id="chk-ripple" />
+                </label>
+              </div>
+            </div>
+
+            <div class="insp-section">
+              <div class="insp-head">
+                <span class="section-eyebrow">SENSIBILIDADE REAL (CM/360°)</span>
+                <span class="mono value-readout" id="val-cm360">—</span>
+              </div>
+              <div class="cm360-row">
+                <select id="sel-cm-game" title="Jogo">
+                  <option value="0.022">CS2 / Apex</option>
+                  <option value="0.07">Valorant</option>
+                  <option value="0.0066">Overwatch 2</option>
+                </select>
+                <div class="dpi-input-wrap compact-num">
+                  <input type="number" id="input-cm-sens" min="0.05" max="50" step="0.05" value="1.0" />
+                  <span class="mono">SENS</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="tab-buttons" class="tab-panel">
+            <div class="insp-section">
+              <div class="insp-head"><span class="section-eyebrow">ATALHOS RÁPIDOS</span></div>
+              <div class="quick-slots" id="quick-slots"></div>
+            </div>
+
+            <div id="inspector-overview" class="insp-section">
+              <div class="insp-head"><span class="section-eyebrow">MAPEAMENTO ATUAL</span></div>
+              <div id="buttons-overview-list" class="overview-list"></div>
+            </div>
+
+            <div id="inspector-detail" class="insp-section hidden">
+              <div class="inspector-head">
+                <div>
+                  <div class="section-eyebrow" id="insp-slot-badge">SLOT 1</div>
+                  <h2 id="insp-name">Botão Esquerdo</h2>
+                  <div class="inspector-current">Atual: <strong id="insp-current-action">—</strong></div>
+                </div>
+                <button class="btn-ghost btn-xs" id="btn-insp-back">Lista</button>
+              </div>
+
+              <div class="segmented compact-seg" id="action-cats">
+                <button data-cat="mouse" class="active">Mouse</button>
+                <button data-cat="dpi">DPI</button>
+                <button data-cat="media">Mídia</button>
+                <button data-cat="keyboard">Teclado</button>
+              </div>
+
+              <div id="action-chips" class="action-chips"></div>
+
+              <div id="keyboard-panel" class="keyboard-panel hidden">
+                <div class="kbd-current-box mono" id="kbd-current-box">Nenhum atalho definido</div>
+                <button class="btn-primary" id="btn-open-key-capture" style="width:100%;">Capturar Atalho</button>
+              </div>
+            </div>
+          </section>
+
+          <section id="tab-performance" class="tab-panel">
+            <div class="insp-section">
+              <div class="insp-head">
+                <span class="section-eyebrow">POLLING RATE</span>
+                <span class="mono muted-lbl">USB 2.4G</span>
+              </div>
+              <div class="segmented" id="polling-group">
+                <button data-hz="125">125 Hz</button>
+                <button data-hz="250">250 Hz</button>
+                <button data-hz="500">500 Hz</button>
+                <button data-hz="1000">1000 Hz</button>
+              </div>
+            </div>
+
+            <div class="insp-section">
+              <div class="insp-head">
+                <span class="section-eyebrow">DEBOUNCE DOS SWITCHES</span>
+                <span class="mono value-readout" id="val-debounce">8 ms</span>
+              </div>
+              <input type="range" id="range-debounce" min="4" max="50" step="2" value="8" />
+            </div>
+
+            <div class="insp-section">
+              <div class="insp-head">
+                <span class="section-eyebrow">SUSPENSÃO DO LED</span>
+                <span class="mono value-readout" id="val-sleep">1 min</span>
+              </div>
+              <input type="range" id="range-sleep" min="0.5" max="30" step="0.5" value="1" />
+            </div>
+
+            <div class="insp-section">
+              <div class="insp-head">
+                <span class="section-eyebrow">DEEP SLEEP</span>
+                <span class="mono value-readout" id="val-deep-sleep">10 min</span>
+              </div>
+              <input type="range" id="range-deep-sleep" min="1" max="60" step="1" value="10" />
+            </div>
+          </section>
+
+          <section id="tab-lighting" class="tab-panel">
+            <div class="insp-section">
+              <div class="insp-head"><span class="section-eyebrow">MODO DO LED</span></div>
+              <div class="mode-grid" id="light-modes">
+                <button data-mode="0">Desligado</button>
+                <button data-mode="1">Fixo</button>
+                <button data-mode="2">Respiração</button>
+                <button data-mode="3">Neon</button>
+                <button data-mode="4">Arco-íris</button>
+                <button data-mode="5">Fixo por DPI</button>
+                <button data-mode="6">Resp. por DPI</button>
+              </div>
+            </div>
+
+            <div class="insp-section">
+              <div class="insp-head"><span class="section-eyebrow">COR FIXA</span></div>
+              <div class="color-picker-row">
+                <input type="color" id="input-light-color" value="#00ff00" />
+                <span id="val-light-color" class="mono">#00FF00</span>
+              </div>
+            </div>
+
+            <div class="insp-section">
+              <div class="insp-head">
+                <span class="section-eyebrow">BRILHO</span>
+                <span class="mono value-readout" id="val-brightness">8 / 8</span>
+              </div>
+              <input type="range" id="range-brightness" min="1" max="8" step="1" value="8" />
+            </div>
+
+            <div class="insp-section">
+              <div class="insp-head">
+                <span class="section-eyebrow">VELOCIDADE</span>
+                <span class="mono value-readout" id="val-speed">3 / 5</span>
+              </div>
+              <input type="range" id="range-speed" min="1" max="5" step="1" value="3" />
+            </div>
+          </section>
+
+          <section id="tab-pad-buttons" class="tab-panel">
+            <div class="insp-section">
+              <div class="insp-head"><span class="section-eyebrow">BOTÕES & PADDLES</span></div>
+              <div class="quick-slots" id="pad-quick-slots"></div>
+            </div>
+
+            <div id="pad-insp-overview" class="insp-section">
+              <div class="insp-head"><span class="section-eyebrow">MAPEAMENTO DO PERFIL</span></div>
+              <div id="pad-overview-list" class="overview-list"></div>
+            </div>
+
+            <div id="pad-insp-detail" class="insp-section hidden">
+              <div class="inspector-head">
+                <div>
+                  <div class="section-eyebrow">8BITDO ULTIMATE</div>
+                  <h2 id="pad-insp-name">Paddle P1</h2>
+                  <div class="inspector-current">Atual: <strong id="pad-insp-current">—</strong></div>
+                </div>
+                <button class="btn-ghost btn-xs" id="btn-pad-insp-back">Lista</button>
+              </div>
+              <div id="pad-action-chips" class="action-chips"></div>
+            </div>
+          </section>
+
+          <section id="tab-pad-axes" class="tab-panel">
+            <div class="insp-section">
+              <div class="insp-head"><span class="section-eyebrow">ANALÓGICO ESQUERDO (LS)</span></div>
+              <div class="block-head"><span>Zona Morta</span><span class="mono value-readout" id="val-pad-ls-start">5%</span></div>
+              <input type="range" id="pad-ls-start" min="0" max="50" step="1" value="5" />
+              <div class="block-head"><span>Limite Externo</span><span class="mono value-readout" id="val-pad-ls-end">100%</span></div>
+              <input type="range" id="pad-ls-end" min="50" max="100" step="1" value="100" />
+            </div>
+
+            <div class="insp-section">
+              <div class="insp-head"><span class="section-eyebrow">ANALÓGICO DIREITO (RS)</span></div>
+              <div class="block-head"><span>Zona Morta</span><span class="mono value-readout" id="val-pad-rs-start">5%</span></div>
+              <input type="range" id="pad-rs-start" min="0" max="50" step="1" value="5" />
+              <div class="block-head"><span>Limite Externo</span><span class="mono value-readout" id="val-pad-rs-end">100%</span></div>
+              <input type="range" id="pad-rs-end" min="50" max="100" step="1" value="100" />
+            </div>
+
+            <div class="insp-section">
+              <div class="insp-head"><span class="section-eyebrow">GATILHOS (HAIR-TRIGGER)</span></div>
+              <div class="block-head"><span>LT Início</span><span class="mono value-readout" id="val-pad-lt-start">0%</span></div>
+              <input type="range" id="pad-lt-start" min="0" max="50" step="1" value="0" />
+              <div class="block-head"><span>LT Máximo</span><span class="mono value-readout" id="val-pad-lt-end">100%</span></div>
+              <input type="range" id="pad-lt-end" min="20" max="100" step="1" value="100" />
+              <div class="block-head" style="margin-top:6px;"><span>RT Início</span><span class="mono value-readout" id="val-pad-rt-start">0%</span></div>
+              <input type="range" id="pad-rt-start" min="0" max="50" step="1" value="0" />
+              <div class="block-head"><span>RT Máximo</span><span class="mono value-readout" id="val-pad-rt-end">100%</span></div>
+              <input type="range" id="pad-rt-end" min="20" max="100" step="1" value="100" />
+            </div>
+
+            <div class="insp-section">
+              <div class="insp-head"><span class="section-eyebrow">OPÇÕES DE HARDWARE</span></div>
+              <div class="setting-rows" id="pad-special-flags">
+                <label class="setting-row"><span class="setting-name">Inverter LS (X)</span><input type="checkbox" data-flag="1" /></label>
+                <label class="setting-row"><span class="setting-name">Inverter LS (Y)</span><input type="checkbox" data-flag="2" /></label>
+                <label class="setting-row"><span class="setting-name">Inverter RS (X)</span><input type="checkbox" data-flag="4" /></label>
+                <label class="setting-row"><span class="setting-name">Inverter RS (Y)</span><input type="checkbox" data-flag="8" /></label>
+                <label class="setting-row"><span class="setting-name">Trocar LS ↔ RS</span><input type="checkbox" data-flag="16" /></label>
+                <label class="setting-row"><span class="setting-name">Trocar LT ↔ RT</span><input type="checkbox" data-flag="128" /></label>
+                <label class="setting-row"><span class="setting-name">Zona Morta Ativa</span><input type="checkbox" data-flag="4096" /></label>
+                <label class="setting-row"><span class="setting-name">D-Pad 4-Vias</span><input type="checkbox" data-flag="8192" /></label>
+              </div>
+            </div>
+          </section>
+
+          <section id="tab-pad-macros" class="tab-panel">
+            <div class="insp-section">
+              <div class="insp-head"><span class="section-eyebrow">SLOT DE MACRO</span></div>
+              <div class="segmented compact-seg" id="pad-macro-slots">
+                <button data-macro="0" class="active">M1</button>
+                <button data-macro="1">M2</button>
+                <button data-macro="2">M3</button>
+                <button data-macro="3">M4</button>
+              </div>
+            </div>
+
+            <div class="insp-section">
+              <div class="insp-head"><span class="section-eyebrow">BOTÃO GATILHO</span></div>
+              <select id="sel-macro-trigger"></select>
+            </div>
+
+            <div class="insp-section">
+              <div class="insp-head">
+                <span class="section-eyebrow">ADICIONAR PASSO</span>
+                <button class="btn-ghost btn-xs" id="btn-clear-macro">Limpar</button>
+              </div>
+              <div class="macro-add-stack">
+                <select id="sel-macro-step-key"></select>
+                <div class="macro-add-inline">
+                  <div class="dpi-input-wrap compact-num">
+                    <input type="number" id="input-macro-delay" min="10" max="5000" step="10" value="50" />
+                    <span class="mono">ms</span>
+                  </div>
+                  <button class="btn-primary" id="btn-add-macro-step">+ Passo</button>
+                </div>
+              </div>
+              <div id="pad-macro-steps" class="list-stack" style="margin-top:8px;"></div>
+            </div>
+          </section>
+
+          <section id="tab-pad-rumble" class="tab-panel">
+            <div class="insp-section">
+              <div class="insp-head">
+                <span class="section-eyebrow">MOTOR ESQUERDO (FORTE)</span>
+                <span class="mono value-readout" id="val-pad-rumble-left">100%</span>
+              </div>
+              <input type="range" id="pad-rumble-left" min="0" max="100" step="5" value="100" />
+              <button class="btn-ghost" id="btn-test-rumble-l">Testar Esquerdo</button>
+            </div>
+
+            <div class="insp-section">
+              <div class="insp-head">
+                <span class="section-eyebrow">MOTOR DIREITO (SUAVE)</span>
+                <span class="mono value-readout" id="val-pad-rumble-right">100%</span>
+              </div>
+              <input type="range" id="pad-rumble-right" min="0" max="100" step="5" value="100" />
+              <button class="btn-ghost" id="btn-test-rumble-r">Testar Direito</button>
+            </div>
+
+            <div class="insp-section">
+              <div class="insp-head"><span class="section-eyebrow">TESTE COMBINADO</span></div>
+              <button class="btn-primary" id="btn-test-rumble-both" style="width:100%;">Testar Ambos os Motores</button>
+            </div>
+          </section>
+
+        </div>
+
+        <footer class="inspector-footer" id="inspector-footer">
+          <div class="dirty-status">
+            <span class="dirty-dot" id="dirty-indicator"></span>
+            <span id="dirty-text">Sincronizado</span>
+          </div>
+          <div class="dirty-actions hidden" id="dirty-actions">
+            <button class="btn-ghost btn-xs" id="btn-discard-changes">Descartar</button>
+            <button class="btn-primary btn-xs" id="btn-commit-changes">Gravar</button>
+          </div>
+        </footer>
+      </aside>
+
+    </div>
+  </div>
+
+  <div id="key-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-box">
+      <h3>Capturar Atalho</h3>
+      <p>Pressione a tecla ou combinação desejada (ex.: Ctrl + C, Alt + Tab, F5).</p>
+      <div class="key-preview mono" id="key-preview">Aguardando tecla...</div>
+      <div class="modal-actions">
+        <button class="btn-ghost" id="btn-key-cancel">Cancelar</button>
+        <button class="btn-primary" id="btn-key-confirm" disabled>Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="unsaved-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-box">
+      <h3>Alterações não gravadas</h3>
+      <p>Você tem modificações pendentes na memória. Deseja gravar antes de continuar?</p>
+      <div class="modal-actions">
+        <button class="btn-ghost" id="btn-unsaved-cancel">Cancelar</button>
+        <button class="btn-danger-sm" id="btn-unsaved-discard">Descartar</button>
+        <button class="btn-primary" id="btn-unsaved-save">Gravar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="shared/utils.js"></script>
+  <script src="shared/feedback.js"></script>
+  <script src="shared/dirtyGuard.js"></script>
+  <script src="features/mouse/mouseConstants.js"></script>
+  <script src="features/mouse/mouseStore.js"></script>
+  <script src="features/mouse/mouseDpiView.js"></script>
+  <script src="features/mouse/mouseButtonsView.js"></script>
+  <script src="features/mouse/mousePerfLightView.js"></script>
+  <script src="features/mouse/mouseDiagnosticsView.js"></script>
+  <script src="features/gamepad/gamepadView.js"></script>
+  <script src="features/settings/presetsView.js"></script>
+  <script src="features/settings/automationView.js"></script>
+  <script src="features/settings/appearanceView.js"></script>
+  <script src="shell/navigation.js"></script>
+  <script src="shell/miniWidget.js"></script>
+  <script src="shell/main.js"></script>
+</body>
+</html>

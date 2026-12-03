@@ -123,9 +123,10 @@ class MainWindowController {
       if (this.window.isMaximized()) this.window.unmaximize();
       this.savedNormalBounds = this.window.getBounds();
       this.isMiniMode = true;
-      this.window.setMinimumSize(320, 112);
+      this.window.setMinimumSize(316, 46);
+      this.window.setResizable(true);
+      this.window.setSize(316, 46, false);
       this.window.setResizable(false);
-      this.window.setSize(364, 122, true);
       this.window.setAlwaysOnTop(true, 'floating');
       return true;
     }
@@ -134,8 +135,8 @@ class MainWindowController {
     this.window.setAlwaysOnTop(false);
     this.window.setResizable(true);
     this.window.setMinimumSize(920, 620);
-    if (this.savedNormalBounds) this.window.setBounds(this.savedNormalBounds, true);
-    else this.window.setSize(1100, 730, true);
+    if (this.savedNormalBounds) this.window.setBounds(this.savedNormalBounds, false);
+    else this.window.setSize(1100, 730, false);
     return false;
   }
 

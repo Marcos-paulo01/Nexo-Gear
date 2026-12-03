@@ -123,21 +123,33 @@
 
     const homeTxt = document.getElementById('home-batt-pct');
     const miniBatt = document.getElementById('mini-batt');
+    const miniFill = document.getElementById('mini-batt-fill');
     if (homeTxt) homeTxt.textContent = label;
     if (miniBatt) miniBatt.textContent = label;
 
+    const barColor = ev.charging
+      ? '#38bdf8'
+      : pct <= 20
+        ? '#ef4444'
+        : pct <= 50
+          ? '#f59e0b'
+          : '#10b981';
+
+    if (miniFill) {
+      miniFill.style.width = `${pct}%`;
+      miniFill.style.background = barColor;
+    }
+
     if (!fill || !sub) return;
+    fill.style.background = barColor;
     if (ev.charging) {
-      fill.style.background = '#38bdf8';
       sub.textContent = ev.stateName === 'full' ? 'Carga completa' : 'Carregando...';
       return;
     }
     if (pct <= 20) {
-      fill.style.background = '#ef4444';
       sub.textContent = 'Bateria baixa — conecte o cabo';
       return;
     }
-    fill.style.background = pct <= 50 ? '#f59e0b' : '#10b981';
     sub.textContent = 'Em uso (2.4 GHz)';
   }
 

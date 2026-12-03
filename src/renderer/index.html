@@ -42,15 +42,32 @@
     </header>
 
     <section id="mini-widget" class="mini-widget hidden">
-      <div class="mini-top">
-        <div class="mini-brand">
-          <img class="brand-logo" src="assets/app-icon.png" alt="" />
-          <span class="mini-title">Nexo Gear</span>
-          <span class="mini-dot" id="mini-mouse-dot" title="Attack Shark X6"></span>
+      <div class="mini-rest-bar">
+        <div class="mini-dpi-group">
+          <span class="mini-led-dot" id="mini-dpi-dot" title="Cor do estágio DPI"></span>
+          <strong class="mono" id="mini-dpi">800</strong>
+          <span class="mini-unit mono">DPI</span>
+        </div>
+        <span class="mini-vsep"></span>
+        <span class="mini-hz mono" id="mini-hz">1000Hz</span>
+        <span class="mini-vsep"></span>
+        <div class="mini-batt-group" title="Bateria do Attack Shark X6">
+          <div class="mini-batt-track">
+            <div class="mini-batt-fill" id="mini-batt-fill"></div>
+          </div>
           <span class="mini-batt mono" id="mini-batt">—</span>
-          <span class="mini-sep">·</span>
-          <span class="mini-dot" id="mini-pad-dot" title="8BitDo Ultimate"></span>
-          <span class="mini-pad-lbl">8BitDo</span>
+        </div>
+        <span class="mini-dot" id="mini-pad-dot" title="8BitDo Ultimate"></span>
+      </div>
+
+      <div class="mini-hover-bar">
+        <div class="profile-switcher" id="mini-profile-pills">
+          <span class="profile-label">Perfil</span>
+          <button data-profile="1" class="active">1</button>
+          <button data-profile="2">2</button>
+          <button data-profile="3">3</button>
+          <button data-profile="4">4</button>
+          <button data-profile="5">5</button>
         </div>
         <div class="mini-actions">
           <button class="mini-icon-btn active" id="btn-mini-pin" title="Sempre no topo">
@@ -59,20 +76,6 @@
           <button class="mini-icon-btn" id="btn-mini-expand" title="Voltar ao modo completo">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
           </button>
-        </div>
-      </div>
-
-      <div class="mini-bottom">
-        <div class="mini-dpi mono">
-          <strong id="mini-dpi">800</strong><span>DPI</span>
-        </div>
-        <div class="profile-switcher" id="mini-profile-pills">
-          <span class="profile-label">Perfil</span>
-          <button data-profile="1" class="active">1</button>
-          <button data-profile="2">2</button>
-          <button data-profile="3">3</button>
-          <button data-profile="4">4</button>
-          <button data-profile="5">5</button>
         </div>
       </div>
     </section>

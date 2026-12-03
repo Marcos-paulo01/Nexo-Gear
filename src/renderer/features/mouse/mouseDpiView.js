@@ -39,9 +39,19 @@
     const dpiVal = document.getElementById('stage-dpi-val');
     const dpiDot = document.getElementById('stage-dpi-dot');
     const miniDpi = document.getElementById('mini-dpi');
+    const miniDpiDot = document.getElementById('mini-dpi-dot');
+    const miniHz = document.getElementById('mini-hz');
     if (dpiVal && cur) dpiVal.textContent = String(cur.dpi || 800);
     if (miniDpi && cur) miniDpi.textContent = String(cur.dpi || 800);
-    if (dpiDot && cur?.color) dpiDot.style.background = Nexo.utils.rgbToHex(cur.color);
+    if (miniHz) miniHz.textContent = `${hz}Hz`;
+    if (cur?.color) {
+      const hex = Nexo.utils.rgbToHex(cur.color);
+      if (dpiDot) dpiDot.style.background = hex;
+      if (miniDpiDot) {
+        miniDpiDot.style.background = hex;
+        miniDpiDot.style.boxShadow = `0 0 8px ${hex}`;
+      }
+    }
 
     const stageSpecs = document.getElementById('stage-mouse-specs');
     if (stageSpecs) stageSpecs.textContent = `PAW3395 · ${hz} Hz · LOD ${lodMm} mm`;

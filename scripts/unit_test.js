@@ -272,6 +272,43 @@ try {
     }
   });
 
+  console.log('--- 8. presetCleanup.js & presetRepository CRUD (SCRUM-9) ---');
+  const { cleanupDeletedPresetRefs } = require('../src/main/domain/settings/presetCleanup');
+  const presetRepo = require('../src/main/infrastructure/storage/presetRepository');
+  test('presetRepository upsertPreset renames and updates in-place preserving id', () => {
+    presetRepo.upsertPreset({ id: 'p-1', name: 'Valorant', polling: { hz: 1000 } });
+    presetRepo.upsertPreset({ id: 'p-1', name: 'Valorant Ranked', polling: { hz: 500 } });
+    const list = presetRepo.loadPresets();
+    assert.strictEqual(list.length, 1);
+    assert.strictEqual(list[0].id, 'p-1');
+    assert.strictEqual(list[0].name, 'Valorant Ranked');
+    assert.strictEqual(list[0].polling.hz, 500);
+  });
+  test('cleanupDeletedPresetRefs removes linked appRules and clears defaultPresetId', () => {
+    const res = cleanupDeletedPresetRefs({
+      defaultPresetId: 'p-1',
+      appRules: [
+        { id: 'r1', processName: 'valorant.exe', presetId: 'p-1' },
+        { id: 'r2', processName: 'cs2.exe', presetId: 'p-2' },
+      ],
+    }, 'p-1');
+    assert.strictEqual(res.changed, true);
+    assert.strictEqual(res.removedRulesCount, 1);
+    assert.strictEqual(res.clearedDefault, true);
+    assert.strictEqual(res.nextPartial.defaultPresetId, '');
+    assert.strictEqual(res.nextPartial.appRules.length, 1);
+    assert.strictEqual(res.nextPartial.appRules[0].id, 'r2');
+  });
+  test('cleanupDeletedPresetRefs returns changed=false when preset is not referenced', () => {
+    const res = cleanupDeletedPresetRefs({
+      defaultPresetId: 'p-2',
+      appRules: [{ id: 'r2', processName: 'cs2.exe', presetId: 'p-2' }],
+    }, 'p-999');
+    assert.strictEqual(res.changed, false);
+    assert.strictEqual(res.removedRulesCount, 0);
+    assert.strictEqual(res.clearedDefault, false);
+  });
+
   Promise.all(asyncTests.map(fn => fn())).then(() => {
     console.log(`\nALL MAIN-PROCESS TESTS PASSED (${passed}/${passed})`);
     fs.rmSync(tmpDir, { recursive: true, force: true });

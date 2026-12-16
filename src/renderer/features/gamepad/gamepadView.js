@@ -110,38 +110,64 @@
     return padState.config.slots[padState.config.curSlot || 0];
   }
 
+  function renderPadModeGuide(mode) {
+    const box = document.getElementById('pad-mode-guide');
+    const titleEl = document.getElementById('pad-mode-guide-title');
+    const msgEl = document.getElementById('pad-mode-guide-msg');
+    if (!box || !titleEl || !msgEl) return;
+
+    const isGamepadActive = window.Nexo?.nav?.getActiveDevice?.() === 'gamepad';
+    const guide = window.Nexo?.padModeGuide?.resolvePadModeGuide(mode);
+    if (!isGamepadActive || !guide || !guide.showBanner) {
+      box.classList.add('hidden');
+      box.classList.remove('tone-info', 'tone-warn');
+      return;
+    }
+
+    titleEl.textContent = guide.title;
+    msgEl.textContent = guide.message;
+    box.classList.remove('hidden', 'tone-info', 'tone-warn');
+    box.classList.add(guide.tone === 'info' ? 'tone-info' : 'tone-warn');
+  }
+
   function updatePadStatusUI(st) {
+    const prevMode = padState.status?.mode;
     padState.status = st || { connected: false, mode: 'disconnected' };
+    padState.writable = padState.status.mode === 'hid-config';
     const banner = document.getElementById('pad-mode-banner');
     const homeDot = document.getElementById('home-pad-dot');
     const homeSt = document.getElementById('home-pad-status');
 
-    const online = st.mode === 'hid-config' || st.mode === 'xinput';
+    const online = padState.status.mode === 'hid-config' || padState.status.mode === 'xinput';
     if (homeDot && homeSt) {
       homeDot.classList.toggle('online', online);
-      homeSt.textContent = st.mode === 'hid-config'
+      homeSt.textContent = padState.status.mode === 'hid-config'
         ? 'Conectado · HID Config'
-        : st.mode === 'xinput'
+        : padState.status.mode === 'xinput'
           ? 'Conectado · 2.4G XInput'
-          : st.mode === 'idle'
+          : padState.status.mode === 'idle'
             ? 'Receptor em Standby'
             : 'Desconectado';
     }
     document.getElementById('stage-pad')?.classList.toggle('is-offline', !online);
     document.getElementById('pad-offline-pill')?.classList.toggle('hidden', online);
     document.getElementById('mini-pad-dot')?.classList.toggle('online', online);
+    renderPadModeGuide(padState.status.mode);
     if (window.updateDirtyFooter) window.updateDirtyFooter('gamepad', !!padState.dirty);
     if (banner) {
-      if (st.mode === 'hid-config') {
+      if (padState.status.mode === 'hid-config') {
         banner.textContent = 'HID Config · Memória liberada';
         banner.className = 'pad-status-inline ok';
-      } else if (st.mode === 'xinput') {
+      } else if (padState.status.mode === 'xinput') {
         banner.textContent = '2.4G XInput · Testador ao vivo';
         banner.className = 'pad-status-inline';
       } else {
         banner.textContent = 'Offline / Standby';
         banner.className = 'pad-status-inline warn';
       }
+    }
+    if (prevMode && prevMode !== 'hid-config' && padState.status.mode === 'hid-config') {
+      window.showHubToast?.('8BitDo em modo D (HID) — memória liberada para gravação!');
     }
   }
 
@@ -751,6 +777,10 @@
       renderPadMacros();
     });
 
+    document.getElementById('btn-pad-recheck')?.addEventListener('click', () => {
+      loadPadFromHardware();
+    });
+
     window.x6Api.onEvent('pad:status', (st) => {
       updatePadStatusUI(st);
       if (st.mode === 'hid-config') loadPadFromHardware();
@@ -764,6 +794,8 @@
     commit: savePadToHardware,
     isDirty: () => !!padState.dirty,
     isOnline: () => padState.status.mode === 'hid-config' || padState.status.mode === 'xinput',
+    isWritable: () => padState.status.mode === 'hid-config',
+    getMode: () => padState.status.mode || 'disconnected',
   };
 
   function pollPhotoHighlightLoop() {
@@ -824,6 +856,9 @@
     refresh() {
       ensurePadEvents();
       return loadPadFromHardware();
+    },
+    syncGuide() {
+      renderPadModeGuide(padState.status?.mode);
     },
   };
 })();

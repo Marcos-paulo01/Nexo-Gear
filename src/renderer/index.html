@@ -656,6 +656,14 @@
       <aside class="inspector-pane" id="inspector-pane">
         <div class="inspector-scroll">
 
+          <div id="pad-mode-guide" class="pad-mode-guide hidden" role="status">
+            <div class="pad-mode-guide-head">
+              <strong id="pad-mode-guide-title">Modo 2.4G XInput (Testador ao vivo)</strong>
+              <button class="btn-ghost btn-xs" id="btn-pad-recheck" title="Verificar modo do controle novamente">Verificar</button>
+            </div>
+            <p class="pad-mode-guide-msg" id="pad-mode-guide-msg">Para gravar na memória do 8BitDo, mude a chavinha traseira para modo D (HID) e aguarde reconectar.</p>
+          </div>
+
           <section id="tab-dpi" class="tab-panel active">
             <div class="insp-section">
               <div class="insp-head">
@@ -1045,6 +1053,7 @@
   <script src="features/mouse/mouseButtonsView.js"></script>
   <script src="features/mouse/mousePerfLightView.js"></script>
   <script src="features/mouse/mouseDiagnosticsView.js"></script>
+  <script src="features/gamepad/padModeGuide.js"></script>
   <script src="features/gamepad/gamepadView.js"></script>
   <script src="features/settings/presetsView.js"></script>
   <script src="features/settings/automationView.js"></script>

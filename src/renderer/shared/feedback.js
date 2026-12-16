@@ -39,14 +39,26 @@
     const offline = isDeviceOffline(device);
     const label = device === 'gamepad' ? 'controle' : 'mouse';
     const capLabel = label[0].toUpperCase() + label.slice(1);
+    const padGuide = device === 'gamepad'
+      ? Nexo.padModeGuide?.resolvePadModeGuide(window.padDirtyApi?.getMode?.())
+      : null;
 
-    if (busy) text.textContent = `Gravando no ${label}...`;
-    else if (isDirty) text.textContent = offline ? `${capLabel} offline` : 'Alterações não salvas';
-    else text.textContent = offline ? `${capLabel} desconectado` : `Sincronizado com o ${label}`;
+    if (busy) {
+      text.textContent = `Gravando no ${label}...`;
+    } else if (padGuide) {
+      text.textContent = isDirty ? padGuide.footerDirty : padGuide.footerClean;
+    } else if (isDirty) {
+      text.textContent = offline ? `${capLabel} offline` : 'Alterações não salvas';
+    } else {
+      text.textContent = offline ? `${capLabel} desconectado` : `Sincronizado com o ${label}`;
+    }
 
     if (commitBtn) {
       commitBtn.textContent = device === 'gamepad' ? 'Gravar no Controle' : 'Gravar no Mouse';
-      commitBtn.disabled = Boolean(busy) || offline;
+      const canWrite = padGuide ? padGuide.writable : !offline;
+      commitBtn.disabled = Boolean(busy) || !canWrite;
+      commitBtn.title = padGuide ? padGuide.commitTooltip : '';
+      commitBtn.classList.toggle('btn-commit-locked', Boolean(padGuide && padGuide.online && !padGuide.writable));
     }
     if (discardBtn) discardBtn.disabled = Boolean(busy);
   }

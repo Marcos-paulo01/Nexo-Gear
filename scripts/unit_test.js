@@ -244,6 +244,34 @@ try {
     assert.strictEqual(isSafeExternalUrl(''), false);
   });
 
+  console.log('--- 7. padModeGuide.js (SCRUM-8) ---');
+  const { resolvePadModeGuide } = require('../src/renderer/features/gamepad/padModeGuide');
+  test('resolvePadModeGuide handles hid-config as writable without banner', () => {
+    const g = resolvePadModeGuide('hid-config');
+    assert.strictEqual(g.writable, true);
+    assert.strictEqual(g.online, true);
+    assert.strictEqual(g.showBanner, false);
+  });
+  test('resolvePadModeGuide handles xinput as online read-only with D-mode banner and tooltip', () => {
+    const g = resolvePadModeGuide('xinput');
+    assert.strictEqual(g.writable, false);
+    assert.strictEqual(g.online, true);
+    assert.strictEqual(g.showBanner, true);
+    assert.strictEqual(g.tone, 'info');
+    assert(g.message.includes('D (HID)'));
+    assert(g.commitTooltip.includes('D (HID)'));
+    assert(g.footerDirty.includes('XInput'));
+  });
+  test('resolvePadModeGuide handles idle, disconnected, and unknown modes as offline with warning banner', () => {
+    for (const mode of ['idle', 'disconnected', null, undefined]) {
+      const g = resolvePadModeGuide(mode);
+      assert.strictEqual(g.writable, false);
+      assert.strictEqual(g.online, false);
+      assert.strictEqual(g.showBanner, true);
+      assert.strictEqual(g.tone, 'warn');
+    }
+  });
+
   Promise.all(asyncTests.map(fn => fn())).then(() => {
     console.log(`\nALL MAIN-PROCESS TESTS PASSED (${passed}/${passed})`);
     fs.rmSync(tmpDir, { recursive: true, force: true });

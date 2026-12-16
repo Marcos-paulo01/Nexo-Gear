@@ -1,5 +1,6 @@
 (function () {
   const Nexo = (window.Nexo = window.Nexo || {});
+  let renamingPresetId = null;
 
   async function applyPreset(preset) {
     const { state, captureSnapshot, renderAllViews } = Nexo.mouseStore;
@@ -33,6 +34,66 @@
     }
   }
 
+  async function updatePresetFromCurrent(preset) {
+    const { state } = Nexo.mouseStore;
+    if (!state.dpi) {
+      return Nexo.feedback.showToast('Leia as configurações do mouse primeiro para atualizar este preset.', true);
+    }
+    const updated = {
+      ...preset,
+      dpi: Nexo.utils.cloneData(state.dpi),
+      lighting: Nexo.utils.cloneData(state.lighting),
+      polling: Nexo.utils.cloneData(state.polling),
+      buttons: Nexo.utils.cloneData(state.buttons),
+    };
+    state.presets = await window.x6Api.savePreset(updated);
+    render();
+    Nexo.automationView?.render();
+    Nexo.feedback.showToast(`Preset "${preset.name}" atualizado com o estado atual do mouse!`);
+  }
+
+  async function commitRename(preset, newName) {
+    const trimmed = String(newName || '').trim();
+    if (!trimmed) {
+      Nexo.feedback.showToast('Digite um nome válido para o preset.', true);
+      return;
+    }
+    const { state } = Nexo.mouseStore;
+    const updated = { ...preset, name: trimmed };
+    state.presets = await window.x6Api.savePreset(updated);
+    renamingPresetId = null;
+    render();
+    Nexo.automationView?.render();
+    Nexo.feedback.showToast(`Preset renomeado para "${trimmed}"!`);
+  }
+
+  function countLinkedRefs(presetId) {
+    const settings = Nexo.mouseStore.state.settings || {};
+    const rulesCount = (settings.appRules || []).filter(r => r.presetId === presetId).length;
+    const isDefault = settings.defaultPresetId === presetId;
+    return { rulesCount, isDefault };
+  }
+
+  async function deletePresetWithCleanup(preset) {
+    const { state } = Nexo.mouseStore;
+    const { rulesCount, isDefault } = countLinkedRefs(preset.id);
+
+    state.presets = await window.x6Api.deletePreset(preset.id);
+    if (rulesCount > 0 || isDefault) {
+      state.settings = await window.x6Api.getSettings();
+    }
+    if (renamingPresetId === preset.id) renamingPresetId = null;
+
+    render();
+    Nexo.automationView?.render();
+
+    const extras = [];
+    if (rulesCount > 0) extras.push(`${rulesCount} regra(s) de Auto-Profile removida(s)`);
+    if (isDefault) extras.push('preset padrão do Desktop limpo');
+    const suffix = extras.length ? ` (${extras.join(' · ')})` : '';
+    Nexo.feedback.showToast(`Preset "${preset.name}" removido${suffix}.`);
+  }
+
   function render() {
     const list = document.getElementById('presets-list');
     if (!list) return;
@@ -47,25 +108,91 @@
     state.presets.forEach(p => {
       const el = document.createElement('div');
       el.className = 'list-item';
+
       const curStage = p.dpi?.stages?.find(s => s.stage === p.dpi.currentStage);
       const summary = `${curStage ? `${curStage.dpi} DPI` : ''} · ${p.polling?.hz || 1000} Hz · Debounce ${p.lighting?.debounce || 8} ms`;
-      el.innerHTML = `
-        <div>
-          <div class="list-item-title">${p.name}</div>
-          <div class="list-item-sub mono">${summary}</div>
-        </div>
-        <div class="list-item-actions">
-          <button class="btn-primary btn-xs btn-apply-preset">Aplicar</button>
-          <button class="btn-danger-sm btn-del-preset">Excluir</button>
-        </div>
-      `;
-      el.querySelector('.btn-apply-preset').addEventListener('click', () => applyPreset(p));
-      el.querySelector('.btn-del-preset').addEventListener('click', async () => {
-        state.presets = await window.x6Api.deletePreset(p.id);
+
+      const infoCol = document.createElement('div');
+      infoCol.style.minWidth = '0';
+      infoCol.style.flex = '1';
+
+      const actionsCol = document.createElement('div');
+      actionsCol.className = 'list-item-actions';
+
+      if (renamingPresetId === p.id) {
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'preset-rename-input';
+        input.value = p.name;
+        input.maxLength = 40;
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') commitRename(p, input.value);
+          if (e.key === 'Escape') {
+            renamingPresetId = null;
+            render();
+          }
+        });
+
+        const sub = document.createElement('div');
+        sub.className = 'list-item-sub mono';
+        sub.textContent = summary;
+        infoCol.append(input, sub);
+
+        const btnSave = document.createElement('button');
+        btnSave.className = 'btn-primary btn-xs';
+        btnSave.textContent = 'Salvar';
+        btnSave.addEventListener('click', () => commitRename(p, input.value));
+
+        const btnCancel = document.createElement('button');
+        btnCancel.className = 'btn-ghost btn-xs';
+        btnCancel.textContent = 'Cancelar';
+        btnCancel.addEventListener('click', () => {
+          renamingPresetId = null;
+          render();
+        });
+
+        actionsCol.append(btnSave, btnCancel);
+        el.append(infoCol, actionsCol);
+        list.appendChild(el);
+        setTimeout(() => { input.focus(); input.select(); }, 0);
+        return;
+      }
+
+      const title = document.createElement('div');
+      title.className = 'list-item-title';
+      title.textContent = p.name;
+
+      const sub = document.createElement('div');
+      sub.className = 'list-item-sub mono';
+      sub.textContent = summary;
+      infoCol.append(title, sub);
+
+      const btnApply = document.createElement('button');
+      btnApply.className = 'btn-primary btn-xs btn-apply-preset';
+      btnApply.textContent = 'Aplicar';
+      btnApply.addEventListener('click', () => applyPreset(p));
+
+      const btnUpdate = document.createElement('button');
+      btnUpdate.className = 'btn-ghost btn-xs btn-update-preset';
+      btnUpdate.textContent = 'Atualizar';
+      btnUpdate.title = 'Sobrescrever este preset com a configuração atual do mouse';
+      btnUpdate.addEventListener('click', () => updatePresetFromCurrent(p));
+
+      const btnRename = document.createElement('button');
+      btnRename.className = 'btn-ghost btn-xs btn-rename-preset';
+      btnRename.textContent = 'Renomear';
+      btnRename.addEventListener('click', () => {
+        renamingPresetId = p.id;
         render();
-        Nexo.automationView?.render();
-        Nexo.feedback.showToast('Preset removido.');
       });
+
+      const btnDel = document.createElement('button');
+      btnDel.className = 'btn-danger-sm btn-del-preset';
+      btnDel.textContent = 'Excluir';
+      btnDel.addEventListener('click', () => deletePresetWithCleanup(p));
+
+      actionsCol.append(btnApply, btnUpdate, btnRename, btnDel);
+      el.append(infoCol, actionsCol);
       list.appendChild(el);
     });
   }
@@ -82,10 +209,10 @@
       const preset = {
         id: Date.now().toString(),
         name,
-        dpi: state.dpi,
-        lighting: state.lighting,
-        polling: state.polling,
-        buttons: state.buttons,
+        dpi: Nexo.utils.cloneData(state.dpi),
+        lighting: Nexo.utils.cloneData(state.lighting),
+        polling: Nexo.utils.cloneData(state.polling),
+        buttons: Nexo.utils.cloneData(state.buttons),
       };
       state.presets = await window.x6Api.savePreset(preset);
       input.value = '';
@@ -112,6 +239,7 @@
         Nexo.appearanceView?.apply(state.settings.appearance);
         render();
         Nexo.automationView?.render();
+        Nexo.aboutView?.render();
         Nexo.feedback.showToast('Backup importado e aplicado!');
       } catch (err) {
         Nexo.feedback.showToast(err.message || 'Erro ao importar backup.', true);

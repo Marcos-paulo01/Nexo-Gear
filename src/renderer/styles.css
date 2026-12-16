@@ -2716,3 +2716,23 @@ body[data-theme="light"] .segmented button.active {
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+
+/* === Renomeação inline de Presets (SCRUM-9) === */
+.preset-rename-input {
+  width: 100%;
+  max-width: 260px;
+  padding: 4px 8px;
+  margin-bottom: 4px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: rgba(var(--bg-rgb), 0.85);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  outline: none;
+}
+
+.preset-rename-input:focus {
+  border-color: var(--accent);
+}

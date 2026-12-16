@@ -244,6 +244,71 @@ try {
     assert.strictEqual(isSafeExternalUrl(''), false);
   });
 
+  console.log('--- 7. padModeGuide.js (SCRUM-8) ---');
+  const { resolvePadModeGuide } = require('../src/renderer/features/gamepad/padModeGuide');
+  test('resolvePadModeGuide handles hid-config as writable without banner', () => {
+    const g = resolvePadModeGuide('hid-config');
+    assert.strictEqual(g.writable, true);
+    assert.strictEqual(g.online, true);
+    assert.strictEqual(g.showBanner, false);
+  });
+  test('resolvePadModeGuide handles xinput as online read-only with D-mode banner and tooltip', () => {
+    const g = resolvePadModeGuide('xinput');
+    assert.strictEqual(g.writable, false);
+    assert.strictEqual(g.online, true);
+    assert.strictEqual(g.showBanner, true);
+    assert.strictEqual(g.tone, 'info');
+    assert(g.message.includes('D (HID)'));
+    assert(g.commitTooltip.includes('D (HID)'));
+    assert(g.footerDirty.includes('XInput'));
+  });
+  test('resolvePadModeGuide handles idle, disconnected, and unknown modes as offline with warning banner', () => {
+    for (const mode of ['idle', 'disconnected', null, undefined]) {
+      const g = resolvePadModeGuide(mode);
+      assert.strictEqual(g.writable, false);
+      assert.strictEqual(g.online, false);
+      assert.strictEqual(g.showBanner, true);
+      assert.strictEqual(g.tone, 'warn');
+    }
+  });
+
+  console.log('--- 8. presetCleanup.js & presetRepository CRUD (SCRUM-9) ---');
+  const { cleanupDeletedPresetRefs } = require('../src/main/domain/settings/presetCleanup');
+  const presetRepo = require('../src/main/infrastructure/storage/presetRepository');
+  test('presetRepository upsertPreset renames and updates in-place preserving id', () => {
+    presetRepo.upsertPreset({ id: 'p-1', name: 'Valorant', polling: { hz: 1000 } });
+    presetRepo.upsertPreset({ id: 'p-1', name: 'Valorant Ranked', polling: { hz: 500 } });
+    const list = presetRepo.loadPresets();
+    assert.strictEqual(list.length, 1);
+    assert.strictEqual(list[0].id, 'p-1');
+    assert.strictEqual(list[0].name, 'Valorant Ranked');
+    assert.strictEqual(list[0].polling.hz, 500);
+  });
+  test('cleanupDeletedPresetRefs removes linked appRules and clears defaultPresetId', () => {
+    const res = cleanupDeletedPresetRefs({
+      defaultPresetId: 'p-1',
+      appRules: [
+        { id: 'r1', processName: 'valorant.exe', presetId: 'p-1' },
+        { id: 'r2', processName: 'cs2.exe', presetId: 'p-2' },
+      ],
+    }, 'p-1');
+    assert.strictEqual(res.changed, true);
+    assert.strictEqual(res.removedRulesCount, 1);
+    assert.strictEqual(res.clearedDefault, true);
+    assert.strictEqual(res.nextPartial.defaultPresetId, '');
+    assert.strictEqual(res.nextPartial.appRules.length, 1);
+    assert.strictEqual(res.nextPartial.appRules[0].id, 'r2');
+  });
+  test('cleanupDeletedPresetRefs returns changed=false when preset is not referenced', () => {
+    const res = cleanupDeletedPresetRefs({
+      defaultPresetId: 'p-2',
+      appRules: [{ id: 'r2', processName: 'cs2.exe', presetId: 'p-2' }],
+    }, 'p-999');
+    assert.strictEqual(res.changed, false);
+    assert.strictEqual(res.removedRulesCount, 0);
+    assert.strictEqual(res.clearedDefault, false);
+  });
+
   Promise.all(asyncTests.map(fn => fn())).then(() => {
     console.log(`\nALL MAIN-PROCESS TESTS PASSED (${passed}/${passed})`);
     fs.rmSync(tmpDir, { recursive: true, force: true });

@@ -84,6 +84,7 @@
     } else if (activeDevice === 'gamepad' && window.padDirtyApi) {
       Nexo.feedback.updateDirtyFooter('gamepad', window.padDirtyApi.isDirty());
     }
+    window.PadControllerUI?.syncGuide?.();
 
     updateBreadcrumb();
     Nexo.utils.syncAllRangeFills();

@@ -1,5 +1,6 @@
 const fs = require('fs');
 const { ipcMain, dialog, shell } = require('electron');
+const { cleanupDeletedPresetRefs } = require('../domain/settings/presetCleanup');
 
 function isSafeExternalUrl(rawUrl) {
   if (typeof rawUrl !== 'string' || !rawUrl.trim()) return false;
@@ -56,6 +57,10 @@ function registerIpcRoutes({
   });
   ipcMain.handle('presets:delete', (_e, id) => {
     const list = presetRepository.deletePreset(id);
+    const cleanup = cleanupDeletedPresetRefs(getSettings(), id);
+    if (cleanup.changed) {
+      updateSettings(cleanup.nextPartial);
+    }
     trayController.refresh();
     return list;
   });
